@@ -7,12 +7,12 @@
   },
   "favicon": "/favicon.svg",
   "colors": {
-    "primary": "#0D9373",
-    "light": "#07C983",
-    "dark": "#0D9373",
+    "primary": "#DC2626",
+    "light": "#EF4444",
+    "dark": "#B91C1C",
     "anchors": {
-      "from": "#0D9373",
-      "to": "#07C983"
+      "from": "#DC2626",
+      "to": "#EF4444"
     }
   },
   "topbarLinks": [
@@ -31,8 +31,8 @@
       "url": "api-reference"
     },
     {
-      "name": "Guides",
-      "url": "guides"
+      "name": "Integration",
+      "url": "integration"
     }
   ],
   "anchors": [
@@ -47,9 +47,9 @@
       "url": "https://community.risklens.com"
     },
     {
-      "name": "Blog",
-      "icon": "newspaper",
-      "url": "https://blog.risklens.com"
+      "name": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/risklens"
     }
   ],
   "navigation": [
@@ -64,13 +64,14 @@
     {
       "group": "Core Concepts",
       "pages": [
-        "essentials/risk-scenarios",
-        "essentials/loss-exceedance",
-        "essentials/monte-carlo-simulation"
+        "concepts/fraud-detection",
+        "concepts/alert-management",
+        "concepts/case-investigation",
+        "concepts/risk-scoring"
       ]
     },
     {
-      "group": "API Documentation",
+      "group": "API Overview",
       "pages": [
         "api-reference/introduction",
         "api-reference/authentication",
@@ -78,29 +79,47 @@
       ]
     },
     {
-      "group": "Scenarios",
+      "group": "Transactions",
       "pages": [
-        "api-reference/scenarios/create",
-        "api-reference/scenarios/list",
-        "api-reference/scenarios/get",
-        "api-reference/scenarios/update",
-        "api-reference/scenarios/delete"
+        "api-reference/transactions/submit",
+        "api-reference/transactions/list",
+        "api-reference/transactions/get",
+        "api-reference/transactions/batch"
       ]
     },
     {
-      "group": "Analysis",
+      "group": "Alerts",
       "pages": [
-        "api-reference/analysis/run-simulation",
-        "api-reference/analysis/get-results"
+        "api-reference/alerts/list",
+        "api-reference/alerts/get",
+        "api-reference/alerts/update",
+        "api-reference/alerts/assign"
       ]
     },
     {
-      "group": "Guides",
+      "group": "Cases",
       "pages": [
-        "guides/getting-started",
-        "guides/creating-scenarios",
-        "guides/running-simulations",
-        "guides/interpreting-results"
+        "api-reference/cases/create",
+        "api-reference/cases/list",
+        "api-reference/cases/get",
+        "api-reference/cases/update"
+      ]
+    },
+    {
+      "group": "Rules",
+      "pages": [
+        "api-reference/rules/list",
+        "api-reference/rules/create",
+        "api-reference/rules/update"
+      ]
+    },
+    {
+      "group": "Bank Integration",
+      "pages": [
+        "integration/overview",
+        "integration/core-banking",
+        "integration/webhooks",
+        "integration/batch-processing"
       ]
     }
   ],

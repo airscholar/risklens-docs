@@ -1,184 +1,245 @@
 ---
 title: 'Quickstart'
-description: 'Start using the Risklens API in under 5 minutes'
+description: 'Submit your first transaction in under 5 minutes'
 ---
 
-## Setup your environment
+## Setup
 
-Learn how to authenticate and make your first API request.
+Get started with Risklens API in minutes.
 
-### Get your API keys
+### Get your API key
 
 1. Log in to your [Risklens dashboard](https://app.risklens.com)
 2. Navigate to **Settings** → **API Keys**
-3. Click **Create New API Key**
-4. Copy your API key (you won't be able to see it again!)
+3. Click **Generate New Key**
+4. Copy and securely store your API key
 
 <Warning>
   Keep your API keys secure! Never commit them to version control or share them publicly.
 </Warning>
 
-### Make your first request
+## Submit your first transaction
+
+Send a transaction to Risklens for fraud analysis:
 
 <CodeGroup>
 
 ```bash cURL
-curl https://api.risklens.com/v1/scenarios \
+curl -X POST https://api.risklens.com/v1/transactions \
   -H "Authorization: Bearer YOUR_API_KEY" \
-  -H "Content-Type: application/json"
+  -H "Content-Type: application/json" \
+  -d '{
+    "externalTransactionId": "TXN123456",
+    "amount": 5000.00,
+    "currency": "USD",
+    "customerId": "CUST001",
+    "merchantId": "MERCH789",
+    "channel": "ONLINE",
+    "timestamp": "2025-01-15T10:30:00Z",
+    "cardLast4": "4242",
+    "ipAddress": "192.168.1.1",
+    "deviceId": "device_abc123"
+  }'
 ```
 
 ```python Python
 import requests
+import json
+from datetime import datetime
 
+url = "https://api.risklens.com/v1/transactions"
 headers = {
     "Authorization": "Bearer YOUR_API_KEY",
     "Content-Type": "application/json"
 }
 
-response = requests.get(
-    "https://api.risklens.com/v1/scenarios",
-    headers=headers
-)
+transaction = {
+    "externalTransactionId": "TXN123456",
+    "amount": 5000.00,
+    "currency": "USD",
+    "customerId": "CUST001",
+    "merchantId": "MERCH789",
+    "channel": "ONLINE",
+    "timestamp": datetime.utcnow().isoformat() + "Z",
+    "cardLast4": "4242",
+    "ipAddress": "192.168.1.1",
+    "deviceId": "device_abc123"
+}
 
-print(response.json())
+response = requests.post(url, headers=headers, json=transaction)
+result = response.json()
+
+print(f"Risk Score: {result['data']['riskScore']}")
+print(f"Risk Level: {result['data']['riskLevel']}")
 ```
 
 ```javascript JavaScript
-const response = await fetch('https://api.risklens.com/v1/scenarios', {
+const response = await fetch('https://api.risklens.com/v1/transactions', {
+  method: 'POST',
   headers: {
     'Authorization': 'Bearer YOUR_API_KEY',
     'Content-Type': 'application/json'
-  }
+  },
+  body: JSON.stringify({
+    externalTransactionId: 'TXN123456',
+    amount: 5000.00,
+    currency: 'USD',
+    customerId: 'CUST001',
+    merchantId: 'MERCH789',
+    channel: 'ONLINE',
+    timestamp: new Date().toISOString(),
+    cardLast4: '4242',
+    ipAddress: '192.168.1.1',
+    deviceId: 'device_abc123'
+  })
 });
 
-const data = await response.json();
-console.log(data);
+const result = await response.json();
+console.log(`Risk Score: ${result.data.riskScore}`);
+console.log(`Risk Level: ${result.data.riskLevel}`);
 ```
 
 ```java Java
 HttpClient client = HttpClient.newHttpClient();
+
+String payload = """
+{
+  "externalTransactionId": "TXN123456",
+  "amount": 5000.00,
+  "currency": "USD",
+  "customerId": "CUST001",
+  "merchantId": "MERCH789",
+  "channel": "ONLINE",
+  "timestamp": "%s",
+  "cardLast4": "4242",
+  "ipAddress": "192.168.1.1",
+  "deviceId": "device_abc123"
+}
+""".formatted(Instant.now().toString());
+
 HttpRequest request = HttpRequest.newBuilder()
-    .uri(URI.create("https://api.risklens.com/v1/scenarios"))
+    .uri(URI.create("https://api.risklens.com/v1/transactions"))
     .header("Authorization", "Bearer YOUR_API_KEY")
     .header("Content-Type", "application/json")
-    .GET()
+    .POST(HttpRequest.BodyPublishers.ofString(payload))
     .build();
 
 HttpResponse<String> response = client.send(request,
     HttpResponse.BodyHandlers.ofString());
+
 System.out.println(response.body());
 ```
 
 </CodeGroup>
 
-## Create your first scenario
+## Response
 
-Create a risk scenario to analyze:
+You'll receive a fraud assessment in under 200ms:
 
-<CodeGroup>
-
-```bash cURL
-curl -X POST https://api.risklens.com/v1/scenarios \
-  -H "Authorization: Bearer YOUR_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Ransomware Attack",
-    "description": "Analysis of potential ransomware impact",
-    "lef": {
-      "min": 0.1,
-      "mostLikely": 0.3,
-      "max": 0.8
-    },
-    "primaryLoss": {
-      "min": 100000,
-      "mostLikely": 500000,
-      "max": 2000000
-    }
-  }'
+```json
+{
+  "data": {
+    "transactionId": "txn_abc123",
+    "externalTransactionId": "TXN123456",
+    "riskScore": 75,
+    "riskLevel": "HIGH",
+    "recommendation": "BLOCK",
+    "rulesTriggered": [
+      {
+        "ruleId": "rule_velocity_check",
+        "ruleName": "High Velocity Transaction",
+        "severity": "HIGH",
+        "score": 40
+      },
+      {
+        "ruleId": "rule_amount_anomaly",
+        "ruleName": "Unusual Transaction Amount",
+        "severity": "MEDIUM",
+        "score": 35
+      }
+    ],
+    "alertGenerated": true,
+    "alertId": "alert_xyz789",
+    "processedAt": "2025-01-15T10:30:00.145Z"
+  }
+}
 ```
 
-```python Python
-import requests
+## Understanding the Response
 
-headers = {
-    "Authorization": "Bearer YOUR_API_KEY",
-    "Content-Type": "application/json"
-}
+<ResponseField name="riskScore" type="number">
+  Fraud risk score from 0-100 (higher = more suspicious)
+</ResponseField>
 
-scenario = {
-    "name": "Ransomware Attack",
-    "description": "Analysis of potential ransomware impact",
-    "lef": {
-        "min": 0.1,
-        "mostLikely": 0.3,
-        "max": 0.8
-    },
-    "primaryLoss": {
-        "min": 100000,
-        "mostLikely": 500000,
-        "max": 2000000
-    }
-}
+<ResponseField name="riskLevel" type="string">
+  Risk classification: `LOW`, `MEDIUM`, or `HIGH`
+</ResponseField>
 
-response = requests.post(
-    "https://api.risklens.com/v1/scenarios",
-    headers=headers,
-    json=scenario
-)
+<ResponseField name="recommendation" type="string">
+  Suggested action: `APPROVE`, `REVIEW`, or `BLOCK`
+</ResponseField>
 
-print(response.json())
-```
+<ResponseField name="rulesTriggered" type="array">
+  List of fraud detection rules that flagged this transaction
+</ResponseField>
 
-</CodeGroup>
+<ResponseField name="alertGenerated" type="boolean">
+  Whether an alert was created for fraud analyst review
+</ResponseField>
 
-## Run a simulation
+## What Happens Next?
 
-Run a Monte Carlo simulation on your scenario:
+<Steps>
+  <Step title="Automatic Alert Creation">
+    High-risk transactions (score ≥ 70) automatically generate alerts
+  </Step>
+  <Step title="Alert Queue">
+    Alerts are queued and prioritized for fraud analyst review
+  </Step>
+  <Step title="Investigation">
+    Analysts review transaction details, customer history, and patterns
+  </Step>
+  <Step title="Action">
+    Analysts approve, block, or escalate based on investigation
+  </Step>
+  <Step title="Feedback Loop">
+    Investigation outcomes improve future detection accuracy
+  </Step>
+</Steps>
+
+## Batch Processing
+
+Submit multiple transactions at once:
 
 ```bash
-curl -X POST https://api.risklens.com/v1/analysis/simulate \
+curl -X POST https://api.risklens.com/v1/transactions/batch \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "scenarioId": "scenario_123",
-    "iterations": 10000
+    "transactions": [
+      { "externalTransactionId": "TXN001", "amount": 100.00, ... },
+      { "externalTransactionId": "TXN002", "amount": 250.00, ... }
+    ]
   }'
 ```
 
-<Check>
-  **Simulation complete!** Your results are ready for analysis.
-</Check>
+<Tip>
+  Batch API supports up to 1,000 transactions per request with async processing.
+</Tip>
 
 ## Next Steps
 
 <CardGroup cols={2}>
-  <Card
-    title="Authentication"
-    icon="key"
-    href="/authentication"
-  >
-    Learn about API authentication and security
+  <Card title="Core Concepts" icon="lightbulb" href="/concepts/fraud-detection">
+    Learn how fraud detection works
   </Card>
-  <Card
-    title="Core Concepts"
-    icon="lightbulb"
-    href="/essentials/risk-scenarios"
-  >
-    Understand the fundamentals of risk analysis
+  <Card title="API Reference" icon="code" href="/api-reference/transactions/submit">
+    Explore all transaction endpoints
   </Card>
-  <Card
-    title="API Reference"
-    icon="code"
-    href="/api-reference/introduction"
-  >
-    Explore all available endpoints
+  <Card title="Alert Management" icon="bell" href="/concepts/alert-management">
+    Understand alert workflows
   </Card>
-  <Card
-    title="Guides"
-    icon="book"
-    href="/guides/getting-started"
-  >
-    Follow detailed tutorials
+  <Card title="Integration" icon="plug" href="/integration/core-banking">
+    Integrate with your banking system
   </Card>
 </CardGroup>

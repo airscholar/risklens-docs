@@ -1,0 +1,407 @@
+---
+title: 'List Transactions'
+api: 'GET /api/v1/transactions'
+description: 'Retrieve transactions with filtering, pagination, and sorting'
+---
+
+## Overview
+
+Retrieve a paginated list of transactions with optional filters for risk level, channel, customer, and time range. Supports sorting and advanced filtering for fraud investigation workflows.
+
+## Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for authentication
+</ParamField>
+
+## Query Parameters
+
+<ParamField query="page" type="integer" default="0">
+  Page number (0-based indexing)
+</ParamField>
+
+<ParamField query="size" type="integer" default="20">
+  Number of items per page (max: 100)
+</ParamField>
+
+<ParamField query="sort" type="string" default="createdDate">
+  Field to sort by. Options: `createdDate`, `amount`, `riskScore`, `transactionTimestamp`
+</ParamField>
+
+<ParamField query="direction" type="string" default="desc">
+  Sort direction: `asc` or `desc`
+</ParamField>
+
+<ParamField query="customerId" type="string">
+  Filter by customer ID
+</ParamField>
+
+<ParamField query="riskLevel" type="enum<string>">
+  Filter by risk level: `LOW`, `MEDIUM`, or `HIGH`
+</ParamField>
+
+<ParamField query="channel" type="enum<string>">
+  Filter by transaction channel: `ONLINE_BANKING`, `MOBILE_APP`, `ATM`, `POS`, `BRANCH`, etc.
+</ParamField>
+
+<ParamField query="highRisk" type="boolean">
+  Filter for high-risk transactions only (risk score e 70)
+</ParamField>
+
+<ParamField query="minRiskScore" type="integer">
+  Minimum risk score for suspicious transactions
+</ParamField>
+
+<ParamField query="hoursBack" type="integer">
+  Hours to look back for recent transactions
+</ParamField>
+
+## Request Examples
+
+<CodeGroup>
+
+```bash All Transactions
+curl -X GET "https://api.risklens.com/api/v1/transactions?page=0&size=20" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```bash High Risk Only
+curl -X GET "https://api.risklens.com/api/v1/transactions?highRisk=true&page=0&size=50" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```bash By Customer
+curl -X GET "https://api.risklens.com/api/v1/transactions?customerId=CUST-12345" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```bash Suspicious Transactions
+curl -X GET "https://api.risklens.com/api/v1/transactions?minRiskScore=60&hoursBack=24" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```python Python
+import requests
+
+url = "https://api.risklens.com/api/v1/transactions"
+headers = {"Authorization": "Bearer YOUR_ACCESS_TOKEN"}
+
+# Get high-risk transactions
+params = {
+    "highRisk": True,
+    "page": 0,
+    "size": 50,
+    "sort": "riskScore",
+    "direction": "desc"
+}
+
+response = requests.get(url, headers=headers, params=params)
+data = response.json()
+
+for transaction in data["data"]["content"]:
+    print(f"{transaction['transactionId']}: {transaction['riskScore']}")
+```
+
+```javascript JavaScript
+const params = new URLSearchParams({
+  highRisk: 'true',
+  page: '0',
+  size: '50',
+  sort: 'riskScore',
+  direction: 'desc'
+});
+
+const response = await fetch(
+  `https://api.risklens.com/api/v1/transactions?${params}`,
+  {
+    headers: {
+      'Authorization': 'Bearer YOUR_ACCESS_TOKEN'
+    }
+  }
+);
+
+const data = await response.json();
+data.data.content.forEach(txn => {
+  console.log(`${txn.transactionId}: ${txn.riskScore}`);
+});
+```
+
+</CodeGroup>
+
+## Response
+
+<ResponseField name="success" type="boolean">
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  Paginated transaction results
+
+  <Expandable title="data properties">
+    <ResponseField name="content" type="array">
+      Array of transaction objects (see Transaction Object below)
+    </ResponseField>
+
+    <ResponseField name="pageable" type="object">
+      Pagination information
+
+      <Expandable title="pageable properties">
+        <ResponseField name="pageNumber" type="integer">
+          Current page number (0-based)
+        </ResponseField>
+
+        <ResponseField name="pageSize" type="integer">
+          Items per page
+        </ResponseField>
+
+        <ResponseField name="offset" type="integer">
+          Offset from start of dataset
+        </ResponseField>
+
+        <ResponseField name="paged" type="boolean">
+          Whether response is paged
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+
+    <ResponseField name="totalPages" type="integer">
+      Total number of pages
+    </ResponseField>
+
+    <ResponseField name="totalElements" type="integer">
+      Total number of transactions matching filters
+    </ResponseField>
+
+    <ResponseField name="last" type="boolean">
+      Whether this is the last page
+    </ResponseField>
+
+    <ResponseField name="first" type="boolean">
+      Whether this is the first page
+    </ResponseField>
+
+    <ResponseField name="numberOfElements" type="integer">
+      Number of elements in current page
+    </ResponseField>
+
+    <ResponseField name="size" type="integer">
+      Requested page size
+    </ResponseField>
+
+    <ResponseField name="number" type="integer">
+      Current page number
+    </ResponseField>
+
+    <ResponseField name="empty" type="boolean">
+      Whether the page is empty
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Transaction Object
+
+Each transaction in the `content` array contains:
+
+```json
+{
+  "transactionId": "txn_7h3k9m2p4n",
+  "customerId": "CUST-12345",
+  "accountId": "ACC-67890",
+  "amount": 2500.00,
+  "currency": "USD",
+  "channel": "ONLINE_BANKING",
+  "merchantId": "MERCH-555",
+  "locationCity": "New York",
+  "locationCountry": "USA",
+  "ipAddress": "203.0.113.45",
+  "deviceId": "device_abc123xyz",
+  "userAgent": "Mozilla/5.0...",
+  "riskScore": 72,
+  "riskLevel": "HIGH",
+  "recommendation": "BLOCK",
+  "reason": "High velocity transaction detected...",
+  "triggeredRules": "RULE-VEL001,RULE-AMT003",
+  "processingTimeMs": 167,
+  "transactionTimestamp": "2025-01-15T14:23:45.123Z",
+  "createdDate": "2025-01-15T14:23:45.290Z",
+  "updatedDate": "2025-01-15T14:23:45.290Z"
+}
+```
+
+### Success Response (200 OK)
+
+```json
+{
+  "success": true,
+  "data": {
+    "content": [
+      {
+        "transactionId": "txn_7h3k9m2p4n",
+        "customerId": "CUST-12345",
+        "amount": 2500.00,
+        "currency": "USD",
+        "channel": "ONLINE_BANKING",
+        "riskScore": 72,
+        "riskLevel": "HIGH",
+        "recommendation": "BLOCK",
+        "transactionTimestamp": "2025-01-15T14:23:45.123Z"
+      },
+      {
+        "transactionId": "txn_9k2m5n7p3q",
+        "customerId": "CUST-67890",
+        "amount": 850.00,
+        "currency": "USD",
+        "channel": "MOBILE_APP",
+        "riskScore": 15,
+        "riskLevel": "LOW",
+        "recommendation": "APPROVE",
+        "transactionTimestamp": "2025-01-15T14:20:12.456Z"
+      }
+    ],
+    "pageable": {
+      "pageNumber": 0,
+      "pageSize": 20,
+      "offset": 0,
+      "paged": true
+    },
+    "totalPages": 42,
+    "totalElements": 837,
+    "last": false,
+    "first": true,
+    "numberOfElements": 20,
+    "size": 20,
+    "number": 0,
+    "empty": false
+  }
+}
+```
+
+## Common Filter Combinations
+
+### Fraud Investigation
+
+Get all high-risk transactions from the last 24 hours:
+
+```bash
+GET /api/v1/transactions?highRisk=true&hoursBack=24&sort=riskScore&direction=desc
+```
+
+### Customer Review
+
+Get all transactions for a specific customer:
+
+```bash
+GET /api/v1/transactions?customerId=CUST-12345&sort=transactionTimestamp&direction=desc
+```
+
+### Suspicious Activity Monitoring
+
+Get transactions with risk score above 60 from last 12 hours:
+
+```bash
+GET /api/v1/transactions?minRiskScore=60&hoursBack=12
+```
+
+### Channel Analysis
+
+Get all ATM transactions with medium or high risk:
+
+```bash
+GET /api/v1/transactions?channel=ATM&minRiskScore=30
+```
+
+## Pagination Example
+
+Navigate through pages:
+
+```python Python
+import requests
+
+url = "https://api.risklens.com/api/v1/transactions"
+headers = {"Authorization": "Bearer YOUR_ACCESS_TOKEN"}
+
+page = 0
+all_transactions = []
+
+while True:
+    params = {"page": page, "size": 100, "highRisk": True}
+    response = requests.get(url, headers=headers, params=params)
+    data = response.json()
+
+    all_transactions.extend(data["data"]["content"])
+
+    if data["data"]["last"]:
+        break
+
+    page += 1
+
+print(f"Total high-risk transactions: {len(all_transactions)}")
+```
+
+## Error Responses
+
+<ResponseExample>
+
+```json 401 Unauthorized
+{
+  "error": "Unauthorized",
+  "message": "Invalid or expired token",
+  "statusCode": 401
+}
+```
+
+```json 403 Forbidden
+{
+  "error": "Forbidden",
+  "message": "Insufficient permissions to access this resource",
+  "statusCode": 403,
+  "requiredPermission": "TRANSACTION_READ"
+}
+```
+
+```json 400 Bad Request
+{
+  "success": false,
+  "message": "Invalid riskLevel parameter. Valid values are: LOW, MEDIUM, HIGH",
+  "error": "Validation failed"
+}
+```
+
+</ResponseExample>
+
+## Performance Tips
+
+<AccordionGroup>
+  <Accordion icon="gauge-high" title="Use Appropriate Page Size">
+    Request only what you need. Smaller page sizes (20-50) are faster. Maximum is 100 items per page.
+  </Accordion>
+
+  <Accordion icon="filter" title="Apply Filters">
+    Use filters to reduce dataset size. Filtering on indexed fields (riskLevel, channel, customerId) is fast.
+  </Accordion>
+
+  <Accordion icon="clock" title="Limit Time Range">
+    Use `hoursBack` parameter to limit query to recent transactions for better performance.
+  </Accordion>
+
+  <Accordion icon="layer-group" title="Avoid Deep Pagination">
+    For large datasets, consider using cursor-based pagination or export functionality instead of deep page offsets.
+  </Accordion>
+</AccordionGroup>
+
+## Related Endpoints
+
+<CardGroup cols={2}>
+  <Card title="Get Transaction" icon="eye" href="/api-reference/transactions/get">
+    Get detailed transaction information
+  </Card>
+  <Card title="Create Transaction" icon="plus" href="/api-reference/transactions/create">
+    Submit new transaction for analysis
+  </Card>
+  <Card title="Update Risk" icon="pen-to-square" href="/api-reference/transactions/update-risk">
+    Update risk assessment
+  </Card>
+  <Card title="Transaction Statistics" icon="chart-bar" href="/api-reference/transactions/statistics">
+    Get transaction analytics
+  </Card>
+</CardGroup>

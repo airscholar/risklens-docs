@@ -1,0 +1,368 @@
+---
+title: 'Fraud Detection Engine'
+description: 'Real-time fraud scoring with rule-based and ML-powered detection (<200ms)'
+---
+
+## Overview
+
+The Risklens fraud detection engine analyzes every transaction in real-time using a combination of rule-based detection and machine learning models. The system processes transactions in under 200ms with a capacity of 12,500 transactions per second.
+
+## How It Works
+
+<Steps>
+  <Step title="Transaction Ingestion">
+    Transaction data is received via REST API or batch upload and normalized
+  </Step>
+  <Step title="Rule Execution">
+    10+ configurable fraud rules are executed in priority order
+  </Step>
+  <Step title="ML Scoring">
+    Machine learning model provides probabilistic fraud score
+  </Step>
+  <Step title="Risk Aggregation">
+    Rule scores and ML score are combined into final risk score (0-100)
+  </Step>
+  <Step title="Classification">
+    Transaction is classified as LOW, MEDIUM, or HIGH risk
+  </Step>
+  <Step title="Recommendation">
+    System recommends action: APPROVE, REVIEW, or BLOCK
+  </Step>
+</Steps>
+
+## Risk Scoring
+
+### Score Calculation
+
+The final risk score (0-100) is calculated by combining:
+
+1. **Rule-based scores** (60% weight) - Triggered fraud detection rules
+2. **ML model score** (30% weight) - Probabilistic fraud likelihood
+3. **Historical patterns** (10% weight) - Customer and merchant history
+
+```
+Final Risk Score = (Rule Score × 0.6) + (ML Score × 0.3) + (Pattern Score × 0.1)
+```
+
+### Risk Levels
+
+| Risk Level | Score Range | Description | Automatic Action |
+|-----------|-------------|-------------|------------------|
+| **LOW** | 0-30 | Normal transaction patterns | Auto-approve |
+| **MEDIUM** | 31-69 | Some suspicious indicators | Queue for review |
+| **HIGH** | 70-100 | Multiple fraud indicators | Generate alert, recommend block |
+
+### Recommendations
+
+<CardGroup cols={3}>
+  <Card title="APPROVE" icon="circle-check" color="#10b981">
+    Transaction appears legitimate (score <30)
+  </Card>
+  <Card title="REVIEW" icon="magnifying-glass" color="#f59e0b">
+    Manual review recommended (score 30-69)
+  </Card>
+  <Card title="BLOCK" icon="ban" color="#ef4444">
+    High fraud risk, recommend blocking (score e70)
+  </Card>
+</CardGroup>
+
+## Fraud Detection Rules
+
+Risklens includes 10+ pre-configured fraud detection rules:
+
+### Velocity Rules
+
+<Accordion title="Transaction Velocity Check">
+  Monitors transaction frequency per customer over time windows:
+
+  - **1-hour window:** Max 5 transactions
+  - **24-hour window:** Max 20 transactions
+  - **7-day window:** Max 100 transactions
+
+  **Risk Score:** 30-50 (based on severity)
+
+  **Trigger Example:** Customer makes 8 transactions in 30 minutes
+</Accordion>
+
+<Accordion title="High Velocity Amount">
+  Flags abnormal transaction amounts in short time periods:
+
+  - **Total spend >$5,000 in 1 hour**
+  - **Total spend >$15,000 in 24 hours**
+
+  **Risk Score:** 40-60
+</Accordion>
+
+### Amount-Based Rules
+
+<Accordion title="Large Transaction Amount">
+  Flags transactions exceeding thresholds:
+
+  - **Single transaction >$10,000**
+  - **Percentage above customer's average spend**
+
+  **Risk Score:** 20-40 (based on customer profile)
+
+  **Example:** $8,000 transaction for customer with $200 average
+</Accordion>
+
+<Accordion title="Unusual Amount Pattern">
+  Detects transactions with suspicious amount patterns:
+
+  - Round amounts just below reporting thresholds
+  - Sequential similar amounts (structuring)
+
+  **Risk Score:** 35-55
+</Accordion>
+
+### Geographic Rules
+
+<Accordion title="Location Anomaly">
+  Flags geographically impossible transactions:
+
+  - **Transaction in different country within 2 hours**
+  - **Device location doesn't match IP geolocation**
+  - **High-risk country on watchlist**
+
+  **Risk Score:** 40-70
+
+  **Example:** London transaction at 10:00 AM, New York at 10:30 AM
+</Accordion>
+
+<Accordion title="High-Risk Country">
+  Monitors transactions from/to high-risk jurisdictions:
+
+  - Countries on sanctions lists (OFAC, UN)
+  - Known fraud hotspot countries
+
+  **Risk Score:** 50-80
+</Accordion>
+
+### Time-Based Rules
+
+<Accordion title="Unusual Transaction Time">
+  Flags transactions outside normal customer behavior:
+
+  - **Late night transactions (2 AM - 6 AM local time)**
+  - **Deviates from customer's typical hours**
+
+  **Risk Score:** 15-30
+</Accordion>
+
+### Merchant Risk Rules
+
+<Accordion title="High-Risk Merchant Category">
+  Monitors transactions with fraud-prone merchant types:
+
+  - Cryptocurrency exchanges
+  - Gift card vendors
+  - Money transfer services
+  - Online gambling sites
+
+  **Risk Score:** 25-45
+</Accordion>
+
+<Accordion title="Merchant Blacklist">
+  Checks merchant against known fraud database:
+
+  - Merchants with high chargeback rates
+  - Previously flagged merchants
+
+  **Risk Score:** 60-90
+</Accordion>
+
+### Device & Network Rules
+
+<Accordion title="Device Fingerprint Anomaly">
+  Analyzes device characteristics:
+
+  - **New device for customer account**
+  - **Device associated with multiple accounts**
+  - **Device fingerprint spoofing detected**
+
+  **Risk Score:** 30-50
+</Accordion>
+
+<Accordion title="IP Risk Assessment">
+  Evaluates IP address reputation:
+
+  - VPN/Proxy usage
+  - Known fraud IP address
+  - IP from blacklisted datacenter
+
+  **Risk Score:** 40-70
+</Accordion>
+
+### Pattern Matching Rules
+
+<Accordion title="Account Takeover Indicators">
+  Detects signs of compromised accounts:
+
+  - **Password reset followed by large transaction**
+  - **Sudden change in transaction patterns**
+  - **Multiple failed authentication attempts**
+
+  **Risk Score:** 50-80
+</Accordion>
+
+<Accordion title="Customer Blacklist">
+  Checks customer against fraud database:
+
+  - Previously confirmed fraud cases
+  - Linked to fraud rings
+
+  **Risk Score:** 80-95
+</Accordion>
+
+## Machine Learning Model
+
+### Model Architecture
+
+Risklens uses a **Gradient Boosting** ensemble model trained on millions of historical transactions:
+
+- **Input Features:** 50+ transaction, customer, and contextual features
+- **Training Data:** 10M+ labeled transactions (fraud/legitimate)
+- **Model Performance:**
+  - Precision: 89%
+  - Recall: 92%
+  - F1-Score: 90.5%
+  - AUC-ROC: 0.95
+
+### Feature Engineering
+
+Key features used by the ML model:
+
+<CardGroup cols={2}>
+  <Card title="Transaction Features" icon="money-bill-wave">
+    Amount, currency, channel, merchant category, time of day
+  </Card>
+  <Card title="Customer Profile" icon="user">
+    Account age, transaction history, average spend, country
+  </Card>
+  <Card title="Velocity Metrics" icon="gauge-high">
+    Transactions per hour/day, spend velocity, frequency changes
+  </Card>
+  <Card title="Device & Location" icon="mobile">
+    Device fingerprint, IP reputation, geolocation data
+  </Card>
+  <Card title="Network Analysis" icon="network-wired">
+    Connections to known fraudsters, shared devices/IPs
+  </Card>
+  <Card title="Behavioral Patterns" icon="chart-line">
+    Deviations from normal behavior, anomaly scores
+  </Card>
+</CardGroup>
+
+### Explainable AI
+
+Every ML prediction includes **SHAP values** explaining which features contributed to the fraud score:
+
+```json
+{
+  "mlScore": 78,
+  "topFeatures": [
+    {
+      "feature": "amount_above_average",
+      "contribution": 0.35,
+      "description": "Transaction 8x above customer average"
+    },
+    {
+      "feature": "new_device",
+      "contribution": 0.28,
+      "description": "First transaction from this device"
+    },
+    {
+      "feature": "velocity_spike",
+      "contribution": 0.15,
+      "description": "4th transaction in 2 hours"
+    }
+  ]
+}
+```
+
+## Performance Metrics
+
+<CardGroup cols={3}>
+  <Card title="<200ms" icon="gauge-high">
+    P95 transaction processing time
+  </Card>
+  <Card title="12,500 TPS" icon="bolt">
+    Throughput capacity
+  </Card>
+  <Card title="99.8% Uptime" icon="circle-check">
+    System availability SLA
+  </Card>
+</CardGroup>
+
+## Alert Generation
+
+Transactions meeting alert criteria automatically generate alerts:
+
+### Alert Criteria
+
+- **Risk Score e 70** ’ Always create alert
+- **Risk Score 50-69** ’ Create alert if multiple rules triggered
+- **Risk Score 30-49** ’ Create alert only for critical rules (blacklist, ATO)
+
+### Alert Priority
+
+<AccordionGroup>
+  <Accordion icon="triangle-exclamation" title="CRITICAL" color="#991B1B">
+    Score e90, blacklist match, confirmed fraud pattern
+  </Accordion>
+  <Accordion icon="circle-exclamation" title="HIGH" color="#DC2626">
+    Score 70-89, multiple high-severity rules
+  </Accordion>
+  <Accordion icon="exclamation" title="MEDIUM" color="#F59E0B">
+    Score 50-69, suspicious patterns
+  </Accordion>
+  <Accordion icon="circle-info" title="LOW" color="#3B82F6">
+    Score 30-49, minor anomalies
+  </Accordion>
+</AccordionGroup>
+
+## Custom Rules
+
+You can create custom fraud detection rules using our rule engine:
+
+```javascript
+{
+  "ruleName": "Weekend Large Transaction",
+  "ruleType": "CUSTOM",
+  "conditions": "transaction.amount > 5000 AND dayOfWeek IN ['SATURDAY', 'SUNDAY']",
+  "riskScore": 45,
+  "isActive": true
+}
+```
+
+See [Fraud Rules API](/api-reference/rules/create) for details.
+
+## Continuous Learning
+
+The system continuously improves through:
+
+1. **Feedback Loop:** Analyst decisions train the model
+2. **A/B Testing:** New rules tested against control group
+3. **Model Retraining:** Monthly retraining with new fraud patterns
+4. **Rule Optimization:** Automatic tuning based on false positive rates
+
+<Note>
+  The fraud detection engine is constantly evolving. Check the [changelog](/changelog) for the latest improvements.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Alert Management" icon="bell" href="/concepts/alert-management">
+    Learn how alerts are managed and investigated
+  </Card>
+  <Card title="Submit Transaction" icon="paper-plane" href="/api-reference/transactions/create">
+    Start detecting fraud in your transactions
+  </Card>
+  <Card title="Configure Rules" icon="sliders" href="/api-reference/rules/create">
+    Create custom fraud detection rules
+  </Card>
+  <Card title="View Analytics" icon="chart-line" href="/concepts/risk-scoring">
+    Understand risk scoring in detail
+  </Card>
+</CardGroup>

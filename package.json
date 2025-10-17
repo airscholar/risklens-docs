@@ -1,18 +1,24 @@
 {
   "name": "risklens-docs",
   "version": "1.0.0",
-  "description": "Risklens API Documentation",
+  "description": "Risklens API Documentation - Enterprise Fraud Detection Platform",
   "scripts": {
     "dev": "mintlify dev",
-    "install": "mintlify install"
+    "start": "mintlify dev",
+    "build": "mintlify build",
+    "preview": "mintlify preview",
+    "broken-links": "mintlify broken-links"
   },
   "keywords": [
-    "risklens",
-    "documentation",
-    "api",
-    "cyber risk",
-    "FAIR"
+    "fraud-detection",
+    "risk-management",
+    "banking",
+    "fintech",
+    "api-documentation"
   ],
   "author": "Risklens",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "mintlify": "^4.0.0"
+  }
 }

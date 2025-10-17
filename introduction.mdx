@@ -1,22 +1,11 @@
 ---
 title: Introduction
-description: 'Welcome to Risklens - Quantitative Cyber Risk Management Platform'
+description: 'Welcome to Risklens - Enterprise Fraud Detection & Risk Management Platform'
 ---
-
-<img
-  className="block dark:hidden"
-  src="/images/hero-light.png"
-  alt="Hero Light"
-/>
-<img
-  className="hidden dark:block"
-  src="/images/hero-dark.png"
-  alt="Hero Dark"
-/>
 
 ## Welcome to Risklens
 
-Risklens is a comprehensive quantitative cyber risk management platform that helps organizations measure, manage, and communicate cyber risk in financial terms.
+Risklens is an enterprise-grade fraud detection and risk management platform designed for banking and financial institutions. Our system provides real-time transaction monitoring, intelligent alert management, and comprehensive case investigation workflows.
 
 <CardGroup cols={2}>
   <Card
@@ -24,7 +13,7 @@ Risklens is a comprehensive quantitative cyber risk management platform that hel
     icon="rocket"
     href="/quickstart"
   >
-    Get your API keys and make your first request
+    Get your API keys and submit your first transaction
   </Card>
   <Card
     title="API Reference"
@@ -34,11 +23,11 @@ Risklens is a comprehensive quantitative cyber risk management platform that hel
     Complete API documentation for all endpoints
   </Card>
   <Card
-    title="Guides"
-    icon="book-open"
-    href="/guides/getting-started"
+    title="Integration Guide"
+    icon="plug"
+    href="/integration/overview"
   >
-    Step-by-step guides for common workflows
+    Integrate Risklens with your core banking system
   </Card>
   <Card
     title="Support"
@@ -52,36 +41,111 @@ Risklens is a comprehensive quantitative cyber risk management platform that hel
 ## Key Features
 
 <AccordionGroup>
-  <Accordion icon="chart-line" title="Quantitative Risk Analysis">
-    Use Monte Carlo simulation to quantify cyber risk in financial terms using the FAIR (Factor Analysis of Information Risk) methodology.
+  <Accordion icon="shield-check" title="Real-time Fraud Detection">
+    Process transactions in under 200ms with rule-based and ML-powered fraud scoring. Detect suspicious patterns instantly.
   </Accordion>
 
-  <Accordion icon="database" title="Scenario Management">
-    Create, manage, and analyze multiple risk scenarios with customizable parameters and loss distributions.
+  <Accordion icon="bell" title="Intelligent Alert Management">
+    Automatic alert generation with priority-based queuing, assignment workflows, and escalation management.
   </Accordion>
 
-  <Accordion icon="arrows-rotate" title="Real-time Streaming">
-    Process and analyze risk data in real-time using Apache Flink for instant insights.
+  <Accordion icon="folder-open" title="Case Investigation">
+    Complete case management workflow for fraud investigators with evidence tracking, notes, and comprehensive audit trails.
   </Accordion>
 
-  <Accordion icon="chart-simple" title="Advanced Analytics">
-    Generate comprehensive reports including Loss Exceedance Curves, VaR, and risk heatmaps.
+  <Accordion icon="chart-line" title="Advanced Analytics">
+    Real-time dashboards, fraud pattern analysis, and comprehensive reporting for informed decision-making.
+  </Accordion>
+
+  <Accordion icon="network-wired" title="Fraud Ring Detection">
+    Graph-based network analysis to identify connected fraudsters and organized fraud schemes using Neo4j.
+  </Accordion>
+
+  <Accordion icon="plug-circle-bolt" title="Bank Integration">
+    Seamless integration with core banking systems via REST APIs, batch processing, and real-time webhooks.
   </Accordion>
 </AccordionGroup>
 
-## Getting Started
+## How It Works
 
 <Steps>
-  <Step title="Sign Up">
-    Create your Risklens account at [app.risklens.com](https://app.risklens.com)
+  <Step title="Transaction Submission">
+    Your banking system sends transactions to Risklens via REST API or batch upload
   </Step>
-  <Step title="Get API Keys">
-    Navigate to Settings → API Keys to generate your authentication credentials
+  <Step title="Real-time Scoring">
+    Our fraud detection engine analyzes each transaction using 10+ rules and ML models in under 200ms
   </Step>
-  <Step title="Make Your First Request">
-    Follow our [Quickstart guide](/quickstart) to make your first API call
+  <Step title="Alert Generation">
+    High-risk transactions automatically generate alerts and are queued for review
   </Step>
-  <Step title="Explore">
-    Check out our [guides](/guides/getting-started) to learn about advanced features
+  <Step title="Investigation">
+    Fraud analysts review alerts, create cases, and take action (block cards, escalate, etc.)
+  </Step>
+  <Step title="Continuous Learning">
+    The system learns from investigations to improve detection accuracy over time
   </Step>
 </Steps>
+
+## System Architecture
+
+```
+┌─────────────────────────────────────────┐
+│     Your Core Banking System            │
+└──────────┬──────────────────────────────┘
+           │ REST API / Batch
+           ▼
+┌─────────────────────────────────────────┐
+│         Risklens Platform               │
+│                                         │
+│  ┌──────────────┐  ┌─────────────────┐ │
+│  │  API Gateway │  │  Fraud Engine   │ │
+│  │  (Spring)    │  │  (<200ms)       │ │
+│  └──────────────┘  └─────────────────┘ │
+│                                         │
+│  ┌──────────────┐  ┌─────────────────┐ │
+│  │Alert Manager │  │ Case Management │ │
+│  │              │  │                 │ │
+│  └──────────────┘  └─────────────────┘ │
+│                                         │
+│  ┌──────────────┐  ┌─────────────────┐ │
+│  │  PostgreSQL  │  │    Neo4j        │ │
+│  │  (RDBMS)     │  │  (Graph DB)     │ │
+│  └──────────────┘  └─────────────────┘ │
+└─────────────────────────────────────────┘
+           │
+           ▼
+┌─────────────────────────────────────────┐
+│    Investigators Dashboard (React)       │
+└─────────────────────────────────────────┘
+```
+
+## Performance Metrics
+
+<CardGroup cols={3}>
+  <Card title="<200ms" icon="gauge-high">
+    Transaction scoring P95 latency
+  </Card>
+  <Card title="12,500 TPS" icon="bolt">
+    Transactions per second capacity
+  </Card>
+  <Card title="99.8%" icon="circle-check">
+    System uptime SLA
+  </Card>
+</CardGroup>
+
+## Getting Started
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/authentication">
+    Learn how to authenticate API requests
+  </Card>
+  <Card title="Submit First Transaction" icon="paper-plane" href="/quickstart">
+    Follow our quickstart guide
+  </Card>
+  <Card title="Core Concepts" icon="lightbulb" href="/concepts/fraud-detection">
+    Understand fraud detection fundamentals
+  </Card>
+  <Card title="Integration" icon="puzzle-piece" href="/integration/overview">
+    Integrate with your banking system
+  </Card>
+</CardGroup>
