@@ -1,0 +1,190 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Risklens API",
+    "version": "1.0.0",
+    "description": "API for quantitative cyber risk management",
+    "contact": {
+      "name": "Risklens Support",
+      "email": "support@risklens.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.risklens.com/v1",
+      "description": "Production"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "PERTDistribution": {
+        "type": "object",
+        "required": ["min", "mostLikely", "max"],
+        "properties": {
+          "min": {
+            "type": "number",
+            "description": "Minimum value"
+          },
+          "mostLikely": {
+            "type": "number",
+            "description": "Most likely value"
+          },
+          "max": {
+            "type": "number",
+            "description": "Maximum value"
+          },
+          "confidence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "default": 4,
+            "description": "Confidence level"
+          }
+        }
+      },
+      "Scenario": {
+        "type": "object",
+        "required": ["name", "lef", "primaryLoss"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique scenario identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Scenario name"
+          },
+          "description": {
+            "type": "string",
+            "description": "Detailed description"
+          },
+          "lef": {
+            "$ref": "#/components/schemas/PERTDistribution"
+          },
+          "primaryLoss": {
+            "$ref": "#/components/schemas/PERTDistribution"
+          },
+          "secondaryLoss": {
+            "$ref": "#/components/schemas/PERTDistribution"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/scenarios": {
+      "get": {
+        "summary": "List scenarios",
+        "description": "Retrieve a list of all risk scenarios",
+        "operationId": "listScenarios",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Scenario"
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "hasMore": {
+                          "type": "boolean"
+                        },
+                        "nextCursor": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create scenario",
+        "description": "Create a new risk scenario",
+        "operationId": "createScenario",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Scenario"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Scenario created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Scenario"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,199 @@
+---
+title: 'Error Codes'
+description: 'Complete reference for API error codes'
+---
+
+## Error Response Format
+
+All errors follow a consistent format:
+
+```json
+{
+  "error": {
+    "code": "error_code",
+    "message": "Human-readable error message",
+    "param": "parameter_name",
+    "type": "error_type"
+  }
+}
+```
+
+## HTTP Status Codes
+
+| Status | Description |
+|--------|-------------|
+| 200 | OK - Request succeeded |
+| 201 | Created - Resource created successfully |
+| 400 | Bad Request - Invalid request parameters |
+| 401 | Unauthorized - Missing or invalid API key |
+| 403 | Forbidden - Insufficient permissions |
+| 404 | Not Found - Resource doesn't exist |
+| 422 | Unprocessable Entity - Validation failed |
+| 429 | Too Many Requests - Rate limit exceeded |
+| 500 | Internal Server Error - Something went wrong |
+| 503 | Service Unavailable - Temporary service outage |
+
+## Error Types
+
+### Authentication Errors
+
+<ResponseField name="invalid_api_key" type="401">
+  The API key provided is invalid or has been revoked
+</ResponseField>
+
+<ResponseField name="missing_api_key" type="401">
+  No API key was provided in the Authorization header
+</ResponseField>
+
+<ResponseField name="expired_api_key" type="401">
+  The API key has expired and needs to be renewed
+</ResponseField>
+
+### Validation Errors
+
+<ResponseField name="invalid_parameter" type="400">
+  One or more request parameters are invalid
+</ResponseField>
+
+<ResponseField name="missing_parameter" type="400">
+  A required parameter is missing from the request
+</ResponseField>
+
+<ResponseField name="invalid_request" type="400">
+  The request format is invalid (e.g., malformed JSON)
+</ResponseField>
+
+### Resource Errors
+
+<ResponseField name="resource_not_found" type="404">
+  The requested resource doesn't exist
+</ResponseField>
+
+<ResponseField name="resource_already_exists" type="409">
+  A resource with the same identifier already exists
+</ResponseField>
+
+### Rate Limiting
+
+<ResponseField name="rate_limit_exceeded" type="429">
+  Too many requests. Check X-RateLimit-Reset header for retry time
+</ResponseField>
+
+## Example Error Responses
+
+### Invalid Parameter
+
+```json
+{
+  "error": {
+    "code": "invalid_parameter",
+    "message": "The 'lef.min' parameter must be between 0 and 1",
+    "param": "lef.min",
+    "type": "validation_error"
+  }
+}
+```
+
+### Missing API Key
+
+```json
+{
+  "error": {
+    "code": "missing_api_key",
+    "message": "No API key provided. Include 'Authorization: Bearer YOUR_API_KEY' header",
+    "type": "authentication_error"
+  }
+}
+```
+
+### Resource Not Found
+
+```json
+{
+  "error": {
+    "code": "resource_not_found",
+    "message": "Scenario with id 'scenario_abc123' not found",
+    "param": "id",
+    "type": "invalid_request_error"
+  }
+}
+```
+
+### Rate Limit Exceeded
+
+```json
+{
+  "error": {
+    "code": "rate_limit_exceeded",
+    "message": "Rate limit exceeded. Retry after 60 seconds",
+    "type": "rate_limit_error"
+  }
+}
+```
+
+## Handling Errors
+
+### Python Example
+
+```python
+import requests
+
+try:
+    response = requests.post(
+        "https://api.risklens.com/v1/scenarios",
+        headers={"Authorization": "Bearer YOUR_API_KEY"},
+        json=scenario_data
+    )
+    response.raise_for_status()
+    scenario = response.json()
+except requests.exceptions.HTTPError as e:
+    error = e.response.json()
+    print(f"Error: {error['error']['message']}")
+    if error['error']['code'] == 'rate_limit_exceeded':
+        # Wait and retry
+        time.sleep(60)
+```
+
+### JavaScript Example
+
+```javascript
+try {
+  const response = await fetch('https://api.risklens.com/v1/scenarios', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer YOUR_API_KEY',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(scenarioData)
+  });
+
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error.message);
+  }
+
+  const scenario = await response.json();
+} catch (error) {
+  console.error('API Error:', error.message);
+}
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Retry Logic" icon="rotate">
+    Implement exponential backoff for 429 and 5xx errors
+  </Accordion>
+
+  <Accordion title="Error Logging" icon="file-lines">
+    Log error details including requestId for debugging
+  </Accordion>
+
+  <Accordion title="User Feedback" icon="message">
+    Show user-friendly messages instead of raw error codes
+  </Accordion>
+
+  <Accordion title="Monitoring" icon="chart-line">
+    Monitor error rates to detect integration issues early
+  </Accordion>
+</AccordionGroup>

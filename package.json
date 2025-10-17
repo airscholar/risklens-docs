@@ -1,0 +1,18 @@
+{
+  "name": "risklens-docs",
+  "version": "1.0.0",
+  "description": "Risklens API Documentation",
+  "scripts": {
+    "dev": "mintlify dev",
+    "install": "mintlify install"
+  },
+  "keywords": [
+    "risklens",
+    "documentation",
+    "api",
+    "cyber risk",
+    "FAIR"
+  ],
+  "author": "Risklens",
+  "license": "MIT"
+}

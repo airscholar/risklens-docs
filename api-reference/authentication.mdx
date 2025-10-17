@@ -1,0 +1,25 @@
+---
+title: 'Authentication'
+description: 'How to authenticate API requests'
+---
+
+## Overview
+
+All API requests require authentication using Bearer tokens. You can obtain your API key from the Risklens dashboard.
+
+## Header Format
+
+Include your API key in the `Authorization` header:
+
+```
+Authorization: Bearer YOUR_API_KEY
+```
+
+## Example
+
+```bash
+curl https://api.risklens.com/v1/scenarios \
+  -H "Authorization: Bearer rsk_live_1234567890abcdef"
+```
+
+For more details, see the [Authentication Guide](/authentication).

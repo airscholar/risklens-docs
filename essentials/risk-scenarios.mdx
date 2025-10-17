@@ -1,0 +1,131 @@
+---
+title: 'Risk Scenarios'
+description: 'Understanding risk scenarios in Risklens'
+---
+
+## What are Risk Scenarios?
+
+Risk scenarios represent potential cybersecurity events that could impact your organization. Each scenario models the frequency and magnitude of potential losses using the FAIR (Factor Analysis of Information Risk) methodology.
+
+## Key Components
+
+<CardGroup cols={2}>
+  <Card title="Loss Event Frequency (LEF)" icon="calendar">
+    How often the event is likely to occur within a given timeframe
+  </Card>
+  <Card title="Loss Magnitude" icon="dollar-sign">
+    The financial impact when the event occurs
+  </Card>
+  <Card title="Threat Event Frequency (TEF)" icon="shield-halved">
+    How often a threat actor attempts the attack
+  </Card>
+  <Card title="Vulnerability" icon="bug">
+    The probability that the attack succeeds
+  </Card>
+</CardGroup>
+
+## Scenario Structure
+
+```json
+{
+  "id": "scenario_abc123",
+  "name": "Ransomware Attack",
+  "description": "Analysis of potential ransomware impact on production systems",
+  "lef": {
+    "min": 0.1,
+    "mostLikely": 0.3,
+    "max": 0.8,
+    "confidence": 4
+  },
+  "primaryLoss": {
+    "min": 100000,
+    "mostLikely": 500000,
+    "max": 2000000
+  },
+  "secondaryLoss": {
+    "min": 50000,
+    "mostLikely": 200000,
+    "max": 800000
+  }
+}
+```
+
+## PERT Distribution
+
+Risklens uses PERT (Program Evaluation and Review Technique) distributions to model uncertainty:
+
+- **Minimum**: Best-case scenario (optimistic estimate)
+- **Most Likely**: The expected value
+- **Maximum**: Worst-case scenario (pessimistic estimate)
+- **Confidence**: Shape parameter (1-5, higher = more confidence in most likely value)
+
+<Tip>
+  Use confidence level 4 for well-understood scenarios and 2-3 for higher uncertainty.
+</Tip>
+
+## Primary vs Secondary Loss
+
+### Primary Loss
+Direct financial impact of the event:
+- Response costs
+- Productivity loss
+- Replacement costs
+- Revenue loss
+
+### Secondary Loss
+Indirect and long-term impacts:
+- Reputation damage
+- Customer churn
+- Regulatory fines
+- Legal fees
+
+## Creating Effective Scenarios
+
+<Steps>
+  <Step title="Define the Threat">
+    Clearly identify what threat you're modeling (e.g., ransomware, data breach, DDoS)
+  </Step>
+  <Step title="Gather Data">
+    Collect historical data, industry benchmarks, and expert estimates
+  </Step>
+  <Step title="Estimate Parameters">
+    Use data to estimate min, most likely, and max values for frequency and magnitude
+  </Step>
+  <Step title="Validate">
+    Review with stakeholders and subject matter experts
+  </Step>
+  <Step title="Simulate">
+    Run Monte Carlo simulation to quantify risk
+  </Step>
+</Steps>
+
+## Example Scenarios
+
+<AccordionGroup>
+  <Accordion title="Ransomware Attack" icon="shield-virus">
+    Models the impact of ransomware encrypting critical systems, including downtime, recovery costs, and potential ransom payment.
+  </Accordion>
+
+  <Accordion title="Data Breach" icon="database">
+    Analyzes the risk of unauthorized access to customer data, including notification costs, credit monitoring, and regulatory fines.
+  </Accordion>
+
+  <Accordion title="Insider Threat" icon="user-secret">
+    Evaluates the risk of malicious or negligent employees causing data loss or system compromise.
+  </Accordion>
+
+  <Accordion title="Supply Chain Attack" icon="truck">
+    Assesses the impact of a compromised third-party vendor affecting your systems.
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Create Scenarios" icon="plus" href="/api-reference/scenarios/create">
+    Learn how to create scenarios via API
+  </Card>
+  <Card title="Run Simulations" icon="play" href="/essentials/monte-carlo-simulation">
+    Understand Monte Carlo simulation
+  </Card>
+</CardGroup>

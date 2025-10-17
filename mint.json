@@ -1,0 +1,112 @@
+{
+  "$schema": "https://mintlify.com/schema.json",
+  "name": "Risklens Documentation",
+  "logo": {
+    "dark": "/logo/dark.svg",
+    "light": "/logo/light.svg"
+  },
+  "favicon": "/favicon.svg",
+  "colors": {
+    "primary": "#0D9373",
+    "light": "#07C983",
+    "dark": "#0D9373",
+    "anchors": {
+      "from": "#0D9373",
+      "to": "#07C983"
+    }
+  },
+  "topbarLinks": [
+    {
+      "name": "Support",
+      "url": "mailto:support@risklens.com"
+    }
+  ],
+  "topbarCtaButton": {
+    "name": "Dashboard",
+    "url": "https://app.risklens.com"
+  },
+  "tabs": [
+    {
+      "name": "API Reference",
+      "url": "api-reference"
+    },
+    {
+      "name": "Guides",
+      "url": "guides"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "Documentation",
+      "icon": "book-open-cover",
+      "url": "https://docs.risklens.com"
+    },
+    {
+      "name": "Community",
+      "icon": "slack",
+      "url": "https://community.risklens.com"
+    },
+    {
+      "name": "Blog",
+      "icon": "newspaper",
+      "url": "https://blog.risklens.com"
+    }
+  ],
+  "navigation": [
+    {
+      "group": "Get Started",
+      "pages": [
+        "introduction",
+        "quickstart",
+        "authentication"
+      ]
+    },
+    {
+      "group": "Core Concepts",
+      "pages": [
+        "essentials/risk-scenarios",
+        "essentials/loss-exceedance",
+        "essentials/monte-carlo-simulation"
+      ]
+    },
+    {
+      "group": "API Documentation",
+      "pages": [
+        "api-reference/introduction",
+        "api-reference/authentication",
+        "api-reference/errors"
+      ]
+    },
+    {
+      "group": "Scenarios",
+      "pages": [
+        "api-reference/scenarios/create",
+        "api-reference/scenarios/list",
+        "api-reference/scenarios/get",
+        "api-reference/scenarios/update",
+        "api-reference/scenarios/delete"
+      ]
+    },
+    {
+      "group": "Analysis",
+      "pages": [
+        "api-reference/analysis/run-simulation",
+        "api-reference/analysis/get-results"
+      ]
+    },
+    {
+      "group": "Guides",
+      "pages": [
+        "guides/getting-started",
+        "guides/creating-scenarios",
+        "guides/running-simulations",
+        "guides/interpreting-results"
+      ]
+    }
+  ],
+  "footerSocials": {
+    "twitter": "https://twitter.com/risklens",
+    "github": "https://github.com/risklens",
+    "linkedin": "https://www.linkedin.com/company/risklens"
+  }
+}
